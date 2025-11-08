@@ -39,9 +39,37 @@ def generate_page(from_path, template_path, dest_path):
         file.write(template)
 
 
+def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
+    dir_content = os.listdir(dir_path_content)
+    for name in dir_content:
+        path = os.path.join(dir_path_content, name)
+        if os.path.isfile(path) and name.endswith('.md'):
+
+            with open(path, encoding="utf-8") as md:
+                markdown = md.read()
+            content = markdown_to_html(markdown).to_html()
+            title = extract_title(markdown)
+
+            with open(template_path, encoding="utf-8") as tmplt:
+                template = tmplt.read()
+            template = template.replace('{{ Title }}', title).replace('{{ Content }}', content)
+
+            out_name = name[:-3] + '.html'
+            os.makedirs(dest_dir_path, exist_ok=True)
+            out_path = os.path.join(dest_dir_path, out_name)
+
+            with open(out_path, 'w', encoding="utf-8") as file:
+                file.write(template)
+
+        elif os.path.isdir(path):
+            dest_path = os.path.join(dest_dir_path, name)
+            os.makedirs(dest_path, exist_ok=True)
+            generate_pages_recursive(path, template_path, dest_path)
+
+
 def main():
     rm_copy('static/', 'public/')
-    generate_page('content/index.md', 'template.html', 'public/index.html')
+    generate_pages_recursive('content/', 'template.html', 'public/')
 
 
 if __name__ == '__main__':
