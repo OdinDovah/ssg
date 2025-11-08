@@ -53,7 +53,7 @@ def generate_pages_recursive(dir_path_content, template_path, dest_dir_path, bas
 
             with open(template_path, encoding="utf-8") as tmplt:
                 template = tmplt.read()
-            template = template.replace('{{ Title }}', title).replace('{{ Content }}', content)
+                template = template.replace('{{ Title }}', title).replace('{{ Content }}', content).replace('href="/', f'href="{basepath}').replace('src="/', f'src="{basepath}')
 
             out_name = name[:-3] + '.html'
             os.makedirs(dest_dir_path, exist_ok=True)
